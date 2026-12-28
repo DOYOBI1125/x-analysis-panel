@@ -36,24 +36,39 @@ X 게시물 아래 **해석**을 누르면 오른쪽에 패널이 열립니다.
 
 ## Windows에서 설치
 
-1. Node.js와 Claude Code를 설치하고 Claude Code에 로그인합니다.
-2. 저장소 파일을 한 로컬 폴더에 두고 `설치.cmd`를 실행합니다. 로컬 해석 서버를 시작하고 Windows 로그인 시 자동으로 실행되도록 등록합니다.
-3. Chrome 주소창에 `chrome://extensions`를 입력하고 **개발자 모드**를 켭니다. **압축해제된 확장 프로그램을 로드합니다**에서 저장소의 `extension/` 폴더를 선택합니다.
-4. 열려 있는 X 탭을 새로고침합니다.
+1. [Node.js LTS](https://nodejs.org/)와 [Claude Code](https://code.claude.com/docs/en/setup)가 설치되어 있다면 이 단계를 건너뛰세요. 처음이면 직접 설치하고, 터미널에서 `claude`를 실행해 로그인합니다.
+2. 이 폴더에서 [설치.cmd](./설치.cmd)를 한 번 실행합니다. 로컬 해석 서버를 시작하고 Windows 자동 실행과 이 확장 전용 Chrome Native Messaging을 현재 사용자에게 등록한 뒤, Chrome의 확장 관리 화면을 엽니다. 서버가 정상 실행 중이면 그대로 사용합니다.
+3. 확장을 사용할 Chrome 프로필에서 **개발자 모드**를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 누릅니다. 설치 창에 표시된 [extension](./extension) 폴더를 선택하고 X 탭을 새로고침하세요. 이미 등록했다면 확장 카드의 새로고침을 사용합니다.
 
-![Chrome 확장 프로그램 화면의 개발자 모드, 압축해제된 확장 프로그램 로드 버튼, X 해석 패널 카드](./docs/images/chrome-install.png)
+Chrome이 자동으로 열리지 않으면 주소창에서 `chrome://extensions`를 직접 열어 주세요. 조직 정책으로 개발자 모드나 압축해제 확장 로드가 제한되거나 Windows에서 설치 스크립트를 차단하면 조직 관리자에게 허용 여부를 확인하세요. [Chrome 개발자 모드 정책](https://chromeenterprise.google/policies/extension-developer-mode-settings/) · [PowerShell 실행 정책](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies)
 
-기존 확장을 갱신했다면 `chrome://extensions`에서 해당 확장을 다시 로드한 뒤 X 탭을 새로고침하세요. **서버에 연결할 수 없으면** 같은 설치 폴더에서 `설치.cmd`를 다시 실행하세요. 제거할 때는 `제거.cmd`를 실행한 뒤 Chrome에서 확장을 삭제합니다.
+**서버가 연결되지 않으면** 패널에서 **서버 다시 켜기**를 누르세요. 켜진 뒤에는 직접 다시 해석하거나 질문을 보내면 됩니다. 버튼이 실패하면 [설치.cmd](./설치.cmd)를 다시 실행하세요.
 
-## 직무와 데이터 전달
+![Chrome 개발자 모드, 압축해제된 확장 프로그램 로드 버튼, 설치된 X 해석 패널](./docs/images/chrome-install.png)
+
+## 직무 설정
 
 **어떤 일을 하세요?**를 펼쳐 직무를 입력하고 **저장**을 누릅니다. 아래 이미지의 직무는 설명용 예시입니다.
 
 ![어떤 일을 하세요 메뉴를 펼쳐 직무를 입력하고 저장하는 화면](./docs/images/role-settings.png)
 
 - **어떤 일을 하세요?**에서 직무를 선택적으로 입력할 수 있습니다. 비워 두면 일반 독자 기준으로 해석합니다. 직무는 현재 Chrome 프로필에 저장되며, 관련 글을 해석하거나 추가 질문을 할 때 참고 정보로 전달됩니다.
-- 읽을 수 있는 X 게시물 내용과 현재 대화는 PC의 로컬 서버를 거쳐 로그인된 Claude Code로 전달됩니다.
-- 기본 모델은 Claude Code의 `sonnet` 별칭을 사용하는 Claude Sonnet입니다. 요청은 로그인된 계정의 사용량에 반영될 수 있습니다.
+
+## 로컬 서버와 데이터 흐름
+
+- **실행 위치** · 서버는 이 PC의 `127.0.0.1:8765`에서만 수신합니다. `설치.cmd`와 패널의 **서버 다시 켜기**로 시작할 수 있으며, Windows 로그인 시 자동 실행됩니다. Chrome 탭을 닫아도 서버는 계속 사용할 수 있습니다. `제거.cmd`는 이 설치의 서버를 종료하고 자동 실행과 Chrome 호스트 등록을 해제합니다.
+- **전달하는 내용** · 해석을 요청하면 선택한 X 게시물의 본문·작성자·URL·인용문·링크와, 선택한 비교 글 및 현재 대화가 로컬 서버를 거쳐 Claude Code로 전달됩니다. 서버는 읽을 수 있는 X 첨부 이미지를 게시물당 최대 4장 전달합니다. 영상 자체는 보내지 않으며 대표 이미지가 있으면 이미지로 처리합니다. 필요할 때 Claude Code의 웹 검색을 사용할 수 있습니다.
+- **저장하는 내용** · 선택 직무는 현재 Chrome 프로필에 저장되며 해석 요청의 참고 정보로 전달됩니다. 확장과 서버는 비밀번호·쿠키·API 키·OAuth 토큰을 직접 수집하거나 저장하지 않습니다. Claude Code가 자체 로그인과 인증을 처리하며 상속받은 환경의 인증 설정도 적용될 수 있습니다.
+- **진단 로그** · `server/server-diagnostics.ndjson`에는 시각, 서버 시작·종료, 종료 코드, 시작 실패 분류와 예외 유형만 최대 64 KiB까지 기록됩니다. 게시물, 대화, 직무, 프롬프트, 원시 stderr, 인증 정보는 이 로그에 기록하지 않습니다.
+
+## Claude 구독과 API 사용량
+
+기본 모델은 Claude Code의 `sonnet` 별칭을 사용하는 Claude Sonnet입니다. 과금 방식은 Claude Code가 실제로 선택한 인증에 따라 달라집니다.
+
+- **Claude 구독으로 로그인**하면 요청이 구독에 포함된 Claude 사용 한도에 반영됩니다. 한도 이후 추가 사용 크레딧을 설정해 둔 경우에는 별도 비용이 발생할 수 있습니다. [Claude 구독 사용량 안내](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)
+- **API 키나 사용량 기반 Console·클라우드 인증**을 사용하면 해당 API 계정에 토큰 사용량 기준으로 과금될 수 있습니다. 환경에 API 키가 설정돼 Claude Code가 이를 사용하면 구독 로그인이 되어 있어도 API 사용량이 차감될 수 있습니다. [Claude Code API 키 우선순위](https://support.claude.com/en/articles/12304248-manage-api-key-environment-variables-in-claude-code)
+
+제거 방법과 추가 사용 안내는 [읽어보기.txt](./읽어보기.txt)를 참고하세요.
 
 ## 제작
 

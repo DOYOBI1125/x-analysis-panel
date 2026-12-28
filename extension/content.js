@@ -188,6 +188,19 @@
     const b = busy.get(busyKey(cur));
     if (b) add(b.text ? 'ai' : 'note', b.text ? md(b.text) : esc(b.status));
     if (cur.error) add('note', esc(cur.error));
+    if (cur.recovery) {
+      const labels = {
+        available: '로컬 해석 서버에 연결할 수 없어요.',
+        starting: '로컬 해석 서버를 켜는 중이에요…',
+        ready: '서버를 켰어요. 아래에서 다시 해석하거나 질문을 다시 보내 주세요.',
+        failed: '서버를 켜지 못했어요. 설치 폴더에서 설치.cmd를 실행해 주세요.',
+      };
+      add('note', labels[cur.recovery]);
+      body.lastElementChild.setAttribute('role', 'status');
+      if (cur.recovery === 'available' || cur.recovery === 'starting') {
+        add('note', `<button type="button" data-a="restart-server"${cur.recovery === 'starting' ? ' disabled' : ''}>서버 다시 켜기</button>`);
+      }
+    }
     if (cur.post.truncated) add('note', '글이 "더 보기"에서 잘려 있어요. 글을 열어 "해석"을 누른 뒤 "다시 해석"을 누르면 전체를 읽어요.');
   }
 
@@ -237,11 +250,12 @@
 
   function run(rec) {
     const id = busyKey(rec);
-    if (busy.has(id)) return;
+    if (busy.has(id) || rec.recovery === 'starting') return;
     records.set(rec.post.id, rec);
     const b = { text: '', status: '읽는 중…' };
     busy.set(id, b);
     delete rec.error;
+    delete rec.recovery;
     const port = chrome.runtime.connect();
     let timer = 0, finished = false;
     const redraw = () => { if (cur === rec) { const near = body.scrollHeight - body.scrollTop - body.clientHeight < 80; render(); if (near && rec.messages.length > 1) body.scrollTop = body.scrollHeight; } };
@@ -257,6 +271,7 @@
       if (m.type === 'delta') { b.text += m.text; if (!timer) timer = setTimeout(() => { timer = 0; redraw(); }, 120); }
       else if (m.type === 'search') { b.status = '웹에서 확인하는 중…'; if (b.text) b.text += '\n\n'; redraw(); }
       else if (m.type === 'done') finish(m.text || b.text);
+      else if (m.type === 'server_unreachable') { rec.recovery = 'available'; finish(b.text); }
       else if (m.type === 'error') finish(b.text, m.message);
       else if (m.type === 'end') finish(b.text, '답이 중간에 끊겼어요. 다시 시도해 주세요.');
     });
@@ -282,7 +297,7 @@
 
   function ask(q) {
     q = q.trim();
-    if (!q || !cur || busy.has(busyKey(cur))) return false;
+    if (!q || !cur || busy.has(busyKey(cur)) || cur.recovery === 'starting') return false;
     cur.messages.push({ role: 'user', text: q });
     run(cur); body.scrollTop = body.scrollHeight;
     return true;
@@ -315,8 +330,15 @@
     }
     else if (a === 'uncompare' && cur && !busy.has(busyKey(cur))) { delete cur.compare; render(); }
     else if (a === 'wide') { wide = !wide; place(); }
+    else if (a === 'restart-server' && e.isTrusted && cur?.recovery === 'available') {
+      const rec = cur;
+      rec.recovery = 'starting';
+      render();
+      const update = (ok) => { rec.recovery = ok ? 'ready' : 'failed'; if (cur === rec) render(); };
+      chrome.runtime.sendMessage({ action: 'start_server' }).then(result => update(result?.ok), () => update(false));
+    }
     else if (a === 'send') { if (ask(input.value)) input.value = ''; }
-    else if (a === 'redo' && cur && !busy.has(busyKey(cur))) { cur.messages = []; delete cur.compare; render(); run(cur); }
+    else if (a === 'redo' && cur && !busy.has(busyKey(cur)) && cur.recovery !== 'starting') { cur.messages = []; delete cur.compare; render(); run(cur); }
     else if (btn.parentElement.classList.contains('chips') && !a) ask(btn.textContent);
   });
   input.addEventListener('keydown', (e) => {
