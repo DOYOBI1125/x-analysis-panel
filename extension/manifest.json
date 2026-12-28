@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "X 해석 패널",
+  "version": "0.3.6",
+  "description": "X 글마다 해석 버튼을 붙이고 오른쪽에서 이어서 질문합니다.",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": ["http://127.0.0.1:8765/*"],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "web_accessible_resources": [{ "resources": ["options.html"], "matches": ["https://x.com/*"] }],
+  "content_scripts": [{ "matches": ["https://x.com/*"], "js": ["hook.js"], "run_at": "document_start", "world": "MAIN" }, { "matches": ["https://x.com/*"], "js": ["content.js"], "run_at": "document_idle" }]
+}

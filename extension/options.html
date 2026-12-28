@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X 해석 패널 옵션</title>
+<style>
+  :root { color-scheme: light dark; --page:#fafbfc; --field:#fff; --text:#0f1419; --muted:#536471; --border:#cfd9de; --focus:#1677a8; --accent:#126b9a; --primary:#eaf5fb; }
+  @media(prefers-color-scheme:dark){ :root { --page:#161b20; --field:#202830; --text:#eff3f4; --muted:#abb8c2; --border:#4b5964; --focus:#79c8fc; --accent:#a5dbff; --primary:#253b4b; } }
+  body { margin: 0; background:var(--page); color:var(--text); font:15px/1.55 system-ui,"Malgun Gothic",sans-serif; }
+  main { margin: 32px auto; max-width: 640px; padding: 0 16px; }
+  form { display:grid; gap:6px; }
+  label { font-weight:700; }
+  input { min-width:0; box-sizing:border-box; width:100%; padding:5px 10px; font:inherit; border:1px solid var(--border); border-radius:9px; background:var(--field); color:inherit; }
+  input::placeholder { color:var(--muted); }
+  .actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  button { padding:2px 11px; font:inherit; border:1px solid var(--border); border-radius:99px; background:var(--field); color:inherit; cursor:pointer; }
+  button[type=submit] { background:var(--primary); color:var(--accent); font-weight:650; }
+  button:disabled { opacity:.65; cursor:default; }
+  button:focus-visible,input:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  p { margin:0; }
+  .help { color:var(--muted); font-size:.92em; }
+  [role=status] { color:var(--accent); font-size:.92em; }
+  [role=status]:empty { display:none; }
+  .embedded { background:var(--field); }
+  .embedded main { max-width:none; margin:0; padding:8px 11px 10px; font-size:13px; }
+  .embedded h1 { display:none; }
+  .embedded .actions button { padding-inline:9px; }
+</style>
+<main>
+<h1>X 해석 패널 옵션</h1>
+<form>
+  <label for="role">직무(선택)</label>
+  <input id="role" type="text" maxlength="80" autocomplete="off" placeholder="예: 게임 VFX 아티스트" aria-describedby="role-help role-privacy" disabled>
+  <p id="role-help">직무를 입력하면 관련 글에 업무 관점과 예시를 덧붙여요. 비워두면 일반적으로 설명해요.</p>
+  <p class="help" id="role-privacy">이 Chrome에 저장되고 해석·추가 질문 때 Claude에 전달돼요.</p>
+  <div class="actions">
+    <button type="submit" disabled>저장</button>
+    <button type="button" id="clear" disabled>비우기</button>
+    <p role="status"></p>
+  </div>
+</form>
+</main>
+<script src="options.js"></script>
+</html>
